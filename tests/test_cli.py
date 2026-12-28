@@ -138,6 +138,15 @@ def test_eval_baseline(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> No
     assert json.loads((tmp_path / "results" / "demo.json").read_text())["runs"] == []
 
 
+def test_eval_search_needs_no_model(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    assert main(["eval", "--search", "--only", "removed-check", "--only", "no-answer"]) == 0
+    table = (tmp_path / "results" / "demo.md").read_text(encoding="utf-8")
+    assert "| Search with the failing test, no AI | 1 of 1 | - | $0 |" in table
+    assert "| removed-check | position 1 | right |" in table
+    with pytest.raises(SystemExit):
+        main(["eval", "--search", "--no-test"])
+
+
 @pytest.mark.skipif(not (PROJECT / "agent.py").exists(), reason="only in a checkout of the project")
 @pytest.mark.parametrize("script", ["agent.py", "server.py", "run_eval.py", "make_fixture.py"])
 def test_the_old_commands_still_start(script: str, tmp_path: Path) -> None:

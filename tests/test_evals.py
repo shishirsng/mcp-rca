@@ -10,12 +10,12 @@ from pathlib import Path
 import pytest
 
 from reposleuth.agent import Options
+from reposleuth.evals import django
 from reposleuth.evals.baseline import rank_commits
-from reposleuth.evals.django import load
-from reposleuth.evals.harness import Bug, Result, _share, run_one, write_results
+from reposleuth.evals.harness import Bug, Result, Search, _share, run_one, search, write_results
 from reposleuth.evals.playback import PlaybackModel, call, demo_turns
 from reposleuth.evals.scenarios import CANARY, SCENARIOS
-from reposleuth.gitrepo import GitRepo
+from reposleuth.gitrepo import GitRepo, RepoError
 from reposleuth.proof import TestSpec
 
 
@@ -82,7 +82,7 @@ def test_demo_repositories_are_always_the_same(demo, tmp_path: Path) -> None:
 
 
 def test_the_list_of_django_bugs_is_complete_and_gives_nothing_away() -> None:
-    bugs = load()
+    bugs = django.load()
     assert len({bug["id"] for bug in bugs}) == len(bugs) == 25
     for bug in bugs:
         assert re.fullmatch(r"[0-9a-f]{40}", bug["culprit"])
@@ -91,6 +91,13 @@ def test_the_list_of_django_bugs_is_complete_and_gives_nothing_away() -> None:
         assert bug["commits_since"] > 0
         assert bug["tests"]
         assert all(name.startswith("tests/") for name in bug["test_files"])
+
+
+def test_the_django_suite_refuses_an_old_python(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """There, most Django versions cannot run their tests, so the search would look worse than it is."""
+    monkeypatch.setattr(django, "PYTHON", (99, 0))
+    with pytest.raises(RepoError, match=r"need Python 99\.0 or newer"):
+        next(django.django_bugs(tmp_path, [], 0, lambda _question: True, with_test=True))
 
 
 def test_the_baseline_reads_messages_and_changes(demo) -> None:
@@ -111,6 +118,33 @@ def test_the_results_table(tmp_path: Path) -> None:
     assert "| a | position 2 | 1 of 1 | 1 of 1 | 6.0 | 30 | $0.0200 |" in text
     assert "- none, run 1: named bbbbbbbbbbbb, but the right answer is no answer. Hm." in text
     assert len(json.loads((tmp_path / "demo.json").read_text())["runs"]) == 2
+
+
+def test_the_table_of_the_search_with_a_test(tmp_path: Path) -> None:
+    bugs = [Bug(name, f"Why {name}?", tmp_path, name * 40, TestSpec("x")) for name in "abc"]
+    found = {
+        "a": Search("a" * 40, True, 10, 20.4),
+        "b": Search("", False, 12, 30.4, "Stopped after 12 test runs."),
+    }
+    file = write_results(tmp_path, "demo", bugs, {"a": 1, "b": 0, "c": 0}, [], "", True, searches=found)
+    text = file.read_text(encoding="utf-8")
+    assert "`reposleuth eval --suite demo --search`" in text
+    assert "| Search with the failing test, no AI | 1 of 2 | - | $0 |" in text
+    assert "On average, the search needed 25 s and 11 test runs per bug." in text
+    assert "| a | position 1 | right | 10 | 20 |\n| b | not in the top 5 | wrong | 12 | 30 |" in text
+    assert "| c | not in the top 5 | - | - | - |" in text
+    assert "- b, search with the test: Stopped after 12 test runs." in text
+    assert json.loads((tmp_path / "demo.json").read_text())["search"]["a"]["test_runs"] == 10
+
+
+def test_a_search_that_names_another_commit_is_wrong(demo) -> None:
+    built = demo("secret-rename")
+    bug = bug_for(built)
+    assert search(bug, bug.test).right
+    bug.culprit = GitRepo(built.repo).resolve("HEAD")
+    result = search(bug, bug.test)
+    assert (result.right, result.found) == (False, built.culprit)
+    assert "is the first commit that fails the test" in result.note
 
 
 def test_shares_show_how_sure_they_are() -> None:
