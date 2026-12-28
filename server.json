@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.shishirsng/reposleuth",
+  "title": "RepoSleuth",
+  "description": "Finds the Git commit that broke your code and proves it by running your own failing test.",
+  "repository": {
+    "url": "https://github.com/shishirsng/mcp-rca",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "reposleuth",
+      "version": "0.2.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        },
+        {
+          "type": "named",
+          "name": "--repo",
+          "description": "The Git repository to investigate",
+          "format": "filepath",
+          "isRequired": true
+        },
+        {
+          "type": "named",
+          "name": "--test",
+          "description": "A command that fails while the bug is there. Turns on the two tools that run it."
+        }
+      ]
+    }
+  ]
+}
