@@ -15,8 +15,8 @@ with your own test.
 - **Search found nothing for patterns like `login|token`.** Agents search like that all the time, so their first step
   usually failed.
 - **Files could only be read up to line 200.** Files, diffs and blame can now be read to the end, page by page.
-- **Every tool call started a new server process.** One connection now stays open, so a call takes about 0.02 seconds
-  instead of 0.8.
+- **Every tool call started a new server process.** One connection now stays open, so a typical call takes about 0.04
+  seconds instead of 0.5.
 - **The benchmark was unfair.** Three bugs were active at the same time, and one of them could not cause the symptom in
   the question. Each demo repository now has exactly one bug, and the test suite proves it.
 - **Wrong answers were counted as right** when they contained enough keywords. Only the exact commit counts now.
@@ -38,7 +38,8 @@ with your own test.
 - **New tools:** `repo_overview`, `git_blame`, `git_diff`, `search_history`, `prove_commit` and `find_breaking_commit`,
   plus resources and a ready-made prompt.
 - **Limits** for cost, time and steps, and a price for each investigation.
-- **A benchmark with 25 real bugs from Django**, next to 8 small demos and a baseline without AI.
+- **A benchmark with 25 real bugs from Django**, next to 8 small demos and a baseline without AI. With `--search` it
+  measures the search with a failing test, without AI and at no cost.
 - `reposleuth demo --offline` shows everything without a key, and `reposleuth doctor` checks the setup.
 - Automatic tests on Windows and Linux with GitHub Actions.
 
