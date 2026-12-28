@@ -260,7 +260,7 @@ speaks the MCP version of July 2026 and still works with older clients. `--trans
 
 | How | Right commit | Cost |
 | --- | --- | --- |
-| Search with a failing test, no AI (`find_breaking_commit`) | 25 of 25 real Django bugs, 21 seconds each on average | $0 |
+| Search with a failing test, no AI (`find_breaking_commit`) | [25 of 25 real Django bugs](results/django.md), 21 seconds each on average | $0 |
 | Keyword search over the commits, no AI and no test | 5 of 25 | $0 |
 | The agent with a model, without a test | **not measured yet** | |
 
@@ -269,13 +269,20 @@ earlier. Each one was checked by running it: the test passes before that commit,
 They were chosen because the test still runs on the old versions, and they helped to find and fix two mistakes in the
 search. So expect less on other projects.
 
+You can repeat the first two rows without a key and at no cost. This needs Python 3.12 or newer, downloads Django's
+history (370 MB) once and takes about 10 minutes:
+
+```powershell
+pip install -e ".[eval]"
+reposleuth eval --suite django --search
+```
+
 With a failing test, the search alone finds the commit, which is what `--no-ai` does. The model adds the explanation, the
 fix, and an answer when there is no test. That last part is the hard one, and the one worth measuring:
 
 ```powershell
 reposleuth eval --no-test --model <name>                    # 8 small demos
-pip install -e ".[eval]"
-reposleuth eval --suite django --no-test --model <name>     # 25 real bugs, downloads 370 MB once
+reposleuth eval --suite django --no-test --model <name>     # the 25 real bugs
 ```
 
 It asks before it starts and stops at $5 in total. Name a fixed model, because `openrouter/auto` may pick a different one
