@@ -1,40 +1,43 @@
 # Results: django suite
 
-Measured on 2026-12-28 with `reposleuth eval --suite django`.
+Measured on 2026-12-29 with `reposleuth eval --suite django --search`.
 
 | Method | Right commit first | In the top 5 | Cost |
 | --- | --- | --- | --- |
 | Keyword search, no AI | 5 of 25 (20%, likely between 9% and 39%) | 13 of 25 (52%, likely between 33% and 70%) | $0 |
+| Search with the failing test, no AI | 25 of 25 | - | $0 |
 
-The agent itself has not been measured in this run. Run the command without `--baseline`.
+On average, the search needed 21 s and 19 test runs per bug.
+These bugs were also used to improve the search, so expect less on other projects.
+The agent itself has not been measured in this run. That needs a model, see `--model`.
 
-| Bug | Keyword search | Agent | Proven | Tool calls | Seconds | Cost |
-| --- | --- | --- | --- | --- | --- | --- |
-| sqlite-uri-folder | position 1 | - | - | - | - | - |
-| async-view-not-awaited | position 2 | - | - | - | - | - |
-| iterator-in-filter | not in the top 5 | - | - | - | - | - |
-| dots-in-template-text | position 1 | - | - | - | - | - |
-| bulk-create-late-parent | not in the top 5 | - | - | - | - | - |
-| logout-keeps-user | position 1 | - | - | - | - | - |
-| translated-route | position 4 | - | - | - | - | - |
-| sqlite-not-connected | position 1 | - | - | - | - | - |
-| constraint-on-column-name | not in the top 5 | - | - | - | - | - |
-| urlize-host-names | position 2 | - | - | - | - | - |
-| descending-index-check | position 5 | - | - | - | - | - |
-| date-stays-text | not in the top 5 | - | - | - | - | - |
-| json-null-not-found | not in the top 5 | - | - | - | - | - |
-| prefetch-child-model | position 4 | - | - | - | - | - |
-| outerref-in-aggregate-filter | not in the top 5 | - | - | - | - | - |
-| slice-of-empty-union | position 1 | - | - | - | - | - |
-| update-after-values | position 2 | - | - | - | - | - |
-| m2m-exists-is-false | position 3 | - | - | - | - | - |
-| order-by-count-name | not in the top 5 | - | - | - | - | - |
-| property-clash | not in the top 5 | - | - | - | - | - |
-| one-comma-too-many | not in the top 5 | - | - | - | - | - |
-| filter-by-annotation | not in the top 5 | - | - | - | - | - |
-| reload-crash | position 2 | - | - | - | - | - |
-| doubly-nested-outerref | not in the top 5 | - | - | - | - | - |
-| grouped-subquery | not in the top 5 | - | - | - | - | - |
+| Bug | Keyword search | Search with the test | Test runs | Seconds |
+| --- | --- | --- | --- | --- |
+| sqlite-uri-folder | position 1 | right | 17 | 18 |
+| async-view-not-awaited | position 2 | right | 17 | 18 |
+| iterator-in-filter | not in the top 5 | right | 21 | 24 |
+| dots-in-template-text | position 1 | right | 19 | 20 |
+| bulk-create-late-parent | not in the top 5 | right | 25 | 27 |
+| logout-keeps-user | position 1 | right | 21 | 24 |
+| translated-route | position 4 | right | 21 | 22 |
+| sqlite-not-connected | position 1 | right | 21 | 22 |
+| constraint-on-column-name | not in the top 5 | right | 23 | 26 |
+| urlize-host-names | position 2 | right | 17 | 17 |
+| descending-index-check | position 5 | right | 19 | 20 |
+| date-stays-text | not in the top 5 | right | 11 | 14 |
+| json-null-not-found | not in the top 5 | right | 19 | 26 |
+| prefetch-child-model | position 4 | right | 19 | 23 |
+| outerref-in-aggregate-filter | not in the top 5 | right | 19 | 22 |
+| slice-of-empty-union | position 1 | right | 21 | 27 |
+| update-after-values | position 2 | right | 21 | 23 |
+| m2m-exists-is-false | position 3 | right | 21 | 24 |
+| order-by-count-name | not in the top 5 | right | 21 | 23 |
+| property-clash | not in the top 5 | right | 11 | 11 |
+| one-comma-too-many | not in the top 5 | right | 9 | 9 |
+| filter-by-annotation | not in the top 5 | right | 21 | 22 |
+| reload-crash | position 2 | right | 17 | 17 |
+| doubly-nested-outerref | not in the top 5 | right | 19 | 20 |
+| grouped-subquery | not in the top 5 | right | 21 | 22 |
 
 ## What was asked
 

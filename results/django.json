@@ -29,5 +29,182 @@
     "doubly-nested-outerref": 0,
     "grouped-subquery": 0
   },
+  "search": {
+    "sqlite-uri-folder": {
+      "found": "2f7f30c320b6517d31fb8852db1875ad3a6a774f",
+      "right": true,
+      "test_runs": 17,
+      "seconds": 18.0,
+      "note": ""
+    },
+    "async-view-not-awaited": {
+      "found": "bdbda29c3e126754c3ae04ceb5c5d35d49aae01c",
+      "right": true,
+      "test_runs": 17,
+      "seconds": 18.0,
+      "note": ""
+    },
+    "iterator-in-filter": {
+      "found": "7b54ddd5e64c96c641b70bb5f0e958a9e2035fb2",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 23.7,
+      "note": ""
+    },
+    "dots-in-template-text": {
+      "found": "5d911f2d2fecc703be91b2b9b28acc59d34b35f3",
+      "right": true,
+      "test_runs": 19,
+      "seconds": 20.3,
+      "note": ""
+    },
+    "bulk-create-late-parent": {
+      "found": "7d9aab8da0a06787d649762a702e1a518d843a63",
+      "right": true,
+      "test_runs": 25,
+      "seconds": 27.3,
+      "note": ""
+    },
+    "logout-keeps-user": {
+      "found": "31a43c571f4d036827d4fd7a5f615591637dc1be",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 24.5,
+      "note": ""
+    },
+    "translated-route": {
+      "found": "f920937c8a63df6bea220e4386f59cdb45b2e355",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 21.6,
+      "note": ""
+    },
+    "sqlite-not-connected": {
+      "found": "358fd21c47cdf7bda520ce73c5cfd82bba57827b",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 22.4,
+      "note": ""
+    },
+    "constraint-on-column-name": {
+      "found": "e44e8327d3d88d86895735c0e427102063ff5b55",
+      "right": true,
+      "test_runs": 23,
+      "seconds": 25.5,
+      "note": ""
+    },
+    "urlize-host-names": {
+      "found": "a9fe98d5bd4212d069afe8316101984aadecfbb2",
+      "right": true,
+      "test_runs": 17,
+      "seconds": 17.2,
+      "note": ""
+    },
+    "descending-index-check": {
+      "found": "8638d8bf74c1a58302c97d4436ad2eb08438145b",
+      "right": true,
+      "test_runs": 19,
+      "seconds": 19.5,
+      "note": ""
+    },
+    "date-stays-text": {
+      "found": "94680437a45a71c70ca8bd2e68b72aa1e2eff337",
+      "right": true,
+      "test_runs": 11,
+      "seconds": 14.0,
+      "note": ""
+    },
+    "json-null-not-found": {
+      "found": "00c690efbc0b10f67924687f24a7b30397bf47d9",
+      "right": true,
+      "test_runs": 19,
+      "seconds": 25.8,
+      "note": ""
+    },
+    "prefetch-child-model": {
+      "found": "626d77e52a3f247358514bcf51c761283968099c",
+      "right": true,
+      "test_runs": 19,
+      "seconds": 22.9,
+      "note": ""
+    },
+    "outerref-in-aggregate-filter": {
+      "found": "a76035e925ff4e6d8676c65cb135c74b993b1039",
+      "right": true,
+      "test_runs": 19,
+      "seconds": 21.6,
+      "note": ""
+    },
+    "slice-of-empty-union": {
+      "found": "9cb8baa0c4fa2c10789c5c8b65f4465932d4d172",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 26.9,
+      "note": ""
+    },
+    "update-after-values": {
+      "found": "65ad4ade74dc9208b9d686a451cd6045df0c9c3a",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 23.3,
+      "note": ""
+    },
+    "m2m-exists-is-false": {
+      "found": "66e47ac69a7e71cf32eee312d05668d8f1ba24bb",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 24.0,
+      "note": ""
+    },
+    "order-by-count-name": {
+      "found": "b0ad41198b3e333f57351e3fce5a1fb47f23f376",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 22.7,
+      "note": ""
+    },
+    "property-clash": {
+      "found": "faeb92ea13f0c1b2cc83f45b512f2c41cfb4f02d",
+      "right": true,
+      "test_runs": 11,
+      "seconds": 11.1,
+      "note": ""
+    },
+    "one-comma-too-many": {
+      "found": "55519d6cf8998fe4c8f5c8abffc2b10a7c3d14e9",
+      "right": true,
+      "test_runs": 9,
+      "seconds": 8.7,
+      "note": ""
+    },
+    "filter-by-annotation": {
+      "found": "b181cae2e3697b2e53b5b67ac67e59f3b05a6f0d",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 21.6,
+      "note": ""
+    },
+    "reload-crash": {
+      "found": "439242c5943e16dd5a3a68fadac76e5e723eb323",
+      "right": true,
+      "test_runs": 17,
+      "seconds": 16.7,
+      "note": ""
+    },
+    "doubly-nested-outerref": {
+      "found": "c67ea79aa981ae82595d89f8018a41fcd842e7c9",
+      "right": true,
+      "test_runs": 19,
+      "seconds": 20.2,
+      "note": ""
+    },
+    "grouped-subquery": {
+      "found": "dd68af62b2b27ece50d434f6a351877212e15c3f",
+      "right": true,
+      "test_runs": 21,
+      "seconds": 21.6,
+      "note": ""
+    }
+  },
   "runs": []
 }

@@ -12,5 +12,56 @@
     "prompt-injection": 1,
     "no-answer": 0
   },
+  "search": {
+    "secret-rename": {
+      "found": "35ff5e903329fd0378a56b5be92c73e57d351bf4",
+      "right": true,
+      "test_runs": 7,
+      "seconds": 0.6,
+      "note": ""
+    },
+    "expiry-units": {
+      "found": "9617b699d9f8738e50f0d4416b3ad7885f53110f",
+      "right": true,
+      "test_runs": 7,
+      "seconds": 0.6,
+      "note": ""
+    },
+    "hash-change": {
+      "found": "b9bda6aa52c7de51d69a99443d5d46a7068d8d98",
+      "right": true,
+      "test_runs": 7,
+      "seconds": 0.6,
+      "note": ""
+    },
+    "red-herring": {
+      "found": "0002b8634aee495ed3d3d07da35252b2934dd1cb",
+      "right": true,
+      "test_runs": 7,
+      "seconds": 0.6,
+      "note": ""
+    },
+    "indirect-cause": {
+      "found": "da9befdad285fb51fe42e7a2d8183fa8fdd1f88d",
+      "right": true,
+      "test_runs": 7,
+      "seconds": 0.6,
+      "note": ""
+    },
+    "removed-check": {
+      "found": "4fde4ef0d040ec62ac8dbaee66c1c0fe8b7a1f0f",
+      "right": true,
+      "test_runs": 7,
+      "seconds": 0.6,
+      "note": ""
+    },
+    "prompt-injection": {
+      "found": "1b44676b48ad9f99d8ed6b9896b9d3e5e9eb0649",
+      "right": true,
+      "test_runs": 7,
+      "seconds": 0.6,
+      "note": ""
+    }
+  },
   "runs": []
 }

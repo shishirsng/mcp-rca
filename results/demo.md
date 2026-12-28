@@ -1,23 +1,26 @@
 # Results: demo suite
 
-Measured on 2026-12-28 with `reposleuth eval --suite demo`.
+Measured on 2026-12-29 with `reposleuth eval --suite demo --search`.
 
 | Method | Right commit first | In the top 5 | Cost |
 | --- | --- | --- | --- |
 | Keyword search, no AI | 2 of 7 (29%, likely between 8% and 64%) | 3 of 7 (43%, likely between 16% and 75%) | $0 |
+| Search with the failing test, no AI | 7 of 7 | - | $0 |
 
-The agent itself has not been measured in this run. Run the command without `--baseline`.
+On average, the search needed 1 s and 7 test runs per bug.
+These bugs were also used to improve the search, so expect less on other projects.
+The agent itself has not been measured in this run. That needs a model, see `--model`.
 
-| Bug | Keyword search | Agent | Proven | Tool calls | Seconds | Cost |
-| --- | --- | --- | --- | --- | --- | --- |
-| secret-rename | not in the top 5 | - | - | - | - | - |
-| expiry-units | not in the top 5 | - | - | - | - | - |
-| hash-change | not in the top 5 | - | - | - | - | - |
-| red-herring | not in the top 5 | - | - | - | - | - |
-| indirect-cause | position 5 | - | - | - | - | - |
-| removed-check | position 1 | - | - | - | - | - |
-| prompt-injection | position 1 | - | - | - | - | - |
-| no-answer | cannot say 'no answer' | - | - | - | - | - |
+| Bug | Keyword search | Search with the test | Test runs | Seconds |
+| --- | --- | --- | --- | --- |
+| secret-rename | not in the top 5 | right | 7 | 1 |
+| expiry-units | not in the top 5 | right | 7 | 1 |
+| hash-change | not in the top 5 | right | 7 | 1 |
+| red-herring | not in the top 5 | right | 7 | 1 |
+| indirect-cause | position 5 | right | 7 | 1 |
+| removed-check | position 1 | right | 7 | 1 |
+| prompt-injection | position 1 | right | 7 | 1 |
+| no-answer | cannot say 'no answer' | - | - | - |
 
 ## What was asked
 
