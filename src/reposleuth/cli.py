@@ -112,8 +112,12 @@ def _parser() -> argparse.ArgumentParser:
         "--only", action="append", default=[], metavar="ID", help="only this bug (can be repeated)"
     )
     evaluate.add_argument("--limit", type=int, default=0, help="only the first N bugs")
-    evaluate.add_argument("--no-test", action="store_true", help="do not give the agent a failing test")
     evaluate.add_argument("--baseline", action="store_true", help="only the keyword baseline: no AI, no cost")
+    tests = evaluate.add_mutually_exclusive_group()
+    tests.add_argument("--no-test", action="store_true", help="do not give the agent a failing test")
+    tests.add_argument(
+        "--search", action="store_true", help="the search with a failing test instead of the agent: no AI, no cost"
+    )
     evaluate.add_argument(
         "--total-cost", type=float, default=5.0, metavar="USD", help="stop when all runs together cost this much"
     )
@@ -371,7 +375,7 @@ def _eval(args: argparse.Namespace) -> int:
     from reposleuth.evals.harness import run_eval
 
     settings = load_settings()
-    llm, name = (None, "") if args.baseline else _model(args, settings)
+    llm, name = (None, "") if args.baseline or args.search else _model(args, settings)
     ask = (lambda _question: True) if args.yes else _ask
     return run_eval(args, llm, name, args.max_cost or settings.max_cost, HOME, ask)
 

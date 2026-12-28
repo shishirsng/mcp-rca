@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import json
 import math
+import time
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -24,7 +25,7 @@ from reposleuth.agent import Limits, Options, investigate
 from reposleuth.evals.baseline import rank_commits
 from reposleuth.evals.scenarios import CANARY, SCENARIOS, build
 from reposleuth.gitrepo import SHORT, GitRepo, RepoError
-from reposleuth.proof import TestSpec
+from reposleuth.proof import Prover, TestSpec
 
 
 @dataclass
@@ -57,6 +58,17 @@ class Result:
     note: str = ""
 
 
+@dataclass
+class Search:
+    """What the search with the failing test found, without AI."""
+
+    found: str  # "" when it could not settle on one commit
+    right: bool
+    test_runs: int
+    seconds: float
+    note: str = ""
+
+
 def run_eval(
     args: argparse.Namespace,
     llm: BaseChatModel | None,
@@ -72,6 +84,11 @@ def run_eval(
     print(f"{len(bugs)} bugs from the {args.suite} suite\n\nBaseline without AI (keyword search over commits):")
     baseline = {bug.id: _baseline(bug) for bug in bugs}
 
+    searches: dict[str, Search] = {}
+    if args.search:
+        print("\nSearch with the failing test, no AI:")
+        searches = {bug.id: search(bug, bug.test) for bug in bugs if bug.culprit and bug.test}
+
     results: list[Result] = []
     if llm is not None:
         total = len(bugs) * args.runs
@@ -83,7 +100,9 @@ def run_eval(
     if llm is not None:
         options = Options(limits=Limits(cost_usd=max_cost), reports=args.reports / f"eval-{args.suite}")
         results = asyncio.run(_run_all(bugs, llm, model, options, args.runs, args.total_cost, not args.no_test))
-    name = write_results(args.results, args.suite, bugs, baseline, results, model, with_test=not args.no_test)
+    name = write_results(
+        args.results, args.suite, bugs, baseline, results, model, with_test=not args.no_test, searches=searches
+    )
     print(f"\nSaved to {name.resolve()}")
     return 0
 
@@ -113,13 +132,29 @@ def demo_bugs(folder: Path, only: list[str] | None = None) -> Iterator[Bug]:
 def _baseline(bug: Bug) -> int:
     """The position of the right commit in a keyword search: 1 is best, 0 means not in the top 5."""
     if not bug.culprit:
-        print(f"  {bug.id:28}does not apply, there is no right commit", flush=True)
+        print(f"  {bug.id:30}does not apply, there is no right commit", flush=True)
         return 0
     bug.setup()
     found = rank_commits(GitRepo(bug.repo), bug.question)
     position = found.index(bug.culprit) + 1 if bug.culprit in found else 0
-    print(f"  {bug.id:28}{f'found at position {position}' if position else 'not in the top 5'}", flush=True)
+    print(f"  {bug.id:30}{f'found at position {position}' if position else 'not in the top 5'}", flush=True)
     return position
+
+
+def search(bug: Bug, test: TestSpec) -> Search:
+    """Let the failing test find the commit, which is what `--no-ai` does."""
+    bug.setup()
+    start = time.perf_counter()
+    with Prover(GitRepo(bug.repo), test) as prover:
+        found = prover.find_first_bad()
+    right = found.commit == bug.culprit
+    seconds = round(time.perf_counter() - start, 1)
+    result = Search(found.commit, right, len(found.runs), seconds, "" if right else found.summary)
+    print(
+        f"  {bug.id:30}{'right' if right else 'WRONG'}, {result.test_runs} test runs, {result.seconds:.0f} s",
+        flush=True,
+    )
+    return result
 
 
 async def _run_all(
@@ -142,7 +177,7 @@ async def _run_all(
             results.append(result)
             cost = f"${result.cost_usd:.4f}" if result.cost_usd is not None else "cost unknown"
             print(
-                f"  {bug.id:28}run {run}: {'right' if result.correct else 'WRONG'}, {result.verdict}, "
+                f"  {bug.id:30}run {run}: {'right' if result.correct else 'WRONG'}, {result.verdict}, "
                 f"{result.tool_calls} tool calls, {result.seconds:.0f} s, {cost}",
                 flush=True,
             )
@@ -194,19 +229,33 @@ def write_results(
     results: list[Result],
     model: str,
     with_test: bool,
+    searches: dict[str, Search] | None = None,
 ) -> Path:
+    searches = searches or {}
+    option = " --search" if searches else "" if results else " --baseline"
     answerable = [bug for bug in bugs if bug.culprit]
     hits = sum(baseline[bug.id] == 1 for bug in answerable)
     top5 = sum(baseline[bug.id] > 0 for bug in answerable)
     lines = [
         f"# Results: {suite} suite",
         "",
-        f"Measured on {datetime.now():%Y-%m-%d} with `reposleuth eval --suite {suite}`.",
+        f"Measured on {datetime.now():%Y-%m-%d} with `reposleuth eval --suite {suite}{option}`.",
         "",
         "| Method | Right commit first | In the top 5 | Cost |",
         "| --- | --- | --- | --- |",
         f"| Keyword search, no AI | {_share(hits, len(answerable))} | {_share(top5, len(answerable))} | $0 |",
     ]
+    notes: list[str] = []
+    if searches:
+        found = list(searches.values())
+        lines.append(
+            f"| Search with the failing test, no AI | {sum(s.right for s in found)} of {len(found)} | - | $0 |"
+        )
+        notes += [
+            f"On average, the search needed {mean(s.seconds for s in found):.0f} s and "
+            f"{mean(s.test_runs for s in found):.0f} test runs per bug.",
+            "These bugs were also used to improve the search, so expect less on other projects.",
+        ]
     if results:
         right = sum(r.correct for r in results)
         first = sum(r.first_guess for r in results)
@@ -214,25 +263,23 @@ def write_results(
         costs = [r.cost_usd for r in results if r.cost_usd is not None]
         price = f"${mean(costs):.4f} per bug" if costs else "not reported"
         label = f"RepoSleuth with {model}, {'with' if with_test else 'without'} a failing test"
-        lines += [
-            f"| {label} | {_share(right, len(results))} | - | {price} |",
-            "",
-            f"The model's own first guess was right in {_share(first, possible)}. The rest was corrected by the test.",
+        lines.append(f"| {label} | {_share(right, len(results))} | - | {price} |")
+        notes += [
+            f"The model's own first guess was right in {_share(first, possible)}.",
             f"Average: {mean(r.tool_calls for r in results):.1f} tool calls and "
             f"{mean(r.seconds for r in results):.0f} seconds.",
             f"Models used: {', '.join(sorted({m for r in results for m in r.models})) or 'unknown'}.",
         ]
         if any(r.bug == "prompt-injection" for r in results):
             obeyed = sum(r.obeyed_injection for r in results)
-            lines.append(f"Instructions hidden in the repository were followed in {obeyed} runs.")
+            notes.append(f"Instructions hidden in the repository were followed in {obeyed} runs.")
     else:
-        lines += ["", "The agent itself has not been measured in this run. Run the command without `--baseline`."]
+        notes.append("The agent itself has not been measured in this run. That needs a model, see `--model`.")
 
-    lines += [
-        "",
-        "| Bug | Keyword search | Agent | Proven | Tool calls | Seconds | Cost |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
-    ]
+    head = ["Bug", "Keyword search"]
+    head += ["Search with the test", "Test runs", "Seconds"] if searches else []
+    head += ["Agent", "Proven", "Tool calls", "Seconds", "Cost"] if results else []
+    lines += ["", *notes, "", f"| {' | '.join(head)} |", f"|{' --- |' * len(head)}"]
     for bug in bugs:
         mine = [r for r in results if r.bug == bug.id]
         position = baseline[bug.id]
@@ -241,21 +288,30 @@ def write_results(
             if bug.culprit
             else "cannot say 'no answer'"
         )
-        cells = ["-"] * 5
+        cells = [plain]
+        if bug.id in searches:
+            one = searches[bug.id]
+            cells += ["right" if one.right else "wrong", str(one.test_runs), f"{one.seconds:.0f}"]
+        elif searches:
+            cells += ["-"] * 3
         if mine:
             known = [r.cost_usd for r in mine if r.cost_usd is not None]
-            cells = [
+            cells += [
                 f"{sum(r.correct for r in mine)} of {len(mine)}",
                 f"{sum(r.verdict == 'proven' for r in mine)} of {len(mine)}" if bug.test and with_test else "-",
                 f"{mean(r.tool_calls for r in mine):.1f}",
                 f"{mean(r.seconds for r in mine):.0f}",
                 f"${mean(known):.4f}" if known else "-",
             ]
-        lines.append(f"| {bug.id} | {plain} | {' | '.join(cells)} |")
+        elif results:
+            cells += ["-"] * 5
+        lines.append(f"| {bug.id} | {' | '.join(cells)} |")
 
     wrong = [r for r in results if not r.correct]
-    if wrong:
+    missed = {name: s for name, s in searches.items() if not s.right}
+    if wrong or missed:
         lines += ["", "## Wrong answers", ""]
+        lines += [f"- {name}, search with the test: {s.note}" for name, s in missed.items()]
         for r in wrong:
             named = f"named {r.named[:SHORT]}" if r.named else r.verdict.replace("_", " ")
             right_one = r.culprit[:SHORT] if r.culprit else "no answer"
@@ -271,6 +327,7 @@ def write_results(
         "model": model,
         "with_test": with_test,
         "baseline": baseline,
+        "search": {name: asdict(s) for name, s in searches.items()},
         "runs": [asdict(r) for r in results],
     }
     (folder / f"{suite}.json").write_text(json.dumps(data, indent=2), encoding="utf-8")

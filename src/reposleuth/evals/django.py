@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 from collections.abc import Callable, Iterator
 from functools import partial
 from importlib import resources
@@ -27,6 +28,7 @@ from reposleuth.gitrepo import RepoError, git_env
 from reposleuth.proof import TestSpec
 
 URL = "https://github.com/django/django.git"
+PYTHON = (3, 12)  # most of these Django versions need at least this one
 
 
 def load() -> list[dict[str, Any]]:
@@ -39,6 +41,8 @@ def django_bugs(
     entries = [entry for entry in load() if not only or entry["id"] in only]
     if limit:
         entries = entries[:limit]
+    if with_test and sys.version_info < PYTHON:
+        raise RepoError(f"Django's own tests need Python {'.'.join(map(str, PYTHON))} or newer.")
     if with_test and not all(find_spec(name) for name in ("asgiref", "sqlparse")):
         raise RepoError('Django\'s own tests need two more packages: pip install -e ".[eval]"')
     if not entries:
