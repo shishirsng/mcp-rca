@@ -298,11 +298,14 @@ def test_which_files_belong_to_the_test(sandbox, command: str, always: list[str]
 
 
 def test_credentials_are_not_given_to_the_test(sandbox, tmp_path: Path, monkeypatch) -> None:
-    for name in ("OPENROUTER_API_KEY", "MAIL_PASSWORD", "AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN", "DB_PASSWORD"):
+    secrets = ("OPENROUTER_API_KEY", "MAIL_PASSWORD", "AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN", "DB_PASSWORD")
+    for name in secrets:
         monkeypatch.setenv(name, "leaked-value")
     monkeypatch.setenv("HARMLESS", "visible")
     file = tmp_path / "show.py"
-    file.write_text("import os\nprint(dict(os.environ))\nraise SystemExit(1)\n")
+    # Only these names, because a report keeps the end of a long output, and Windows has many variables.
+    names = [*secrets, "HARMLESS"]
+    file.write_text(f"import os\nprint({{n: os.environ.get(n) for n in {names}}})\nraise SystemExit(1)\n")
     sandbox.commit("Start", {"a": "a"})
     with Prover(sandbox.open(), TestSpec("python show.py", (file,), pass_env=("DB_PASSWORD",))) as prover:
         output = prover.reproduce().output

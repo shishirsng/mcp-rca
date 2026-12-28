@@ -142,7 +142,7 @@ def test_links_between_documents_work() -> None:
         for link in re.findall(r"\]\((?!https?://)([^)]+)\)|(?:src|srcset)=\"([^\"]+)\"", text):
             target, _, heading = "".join(link).partition("#")
             assert (folder / target).exists(), f"{name}: {target}"
-            page = (folder / target).resolve().relative_to(PROJECT).as_posix() if target else name
+            page = (folder / target).resolve().relative_to(PROJECT.resolve()).as_posix() if target else name
             assert not heading or heading in headings(page), f"{name}: #{heading}"
 
 
