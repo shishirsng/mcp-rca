@@ -1,7 +1,17 @@
+# Secrets
+.env
+
+# What RepoSleuth writes
+reports/
+traces/
 fixture_repo/
+
+# Python
+.venv/
 __pycache__/
 *.pyc
-.venv/
-traces/*.jsonl
-results/*.md
-.env
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
