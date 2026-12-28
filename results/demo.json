@@ -1,0 +1,16 @@
+{
+  "suite": "demo",
+  "model": "",
+  "with_test": true,
+  "baseline": {
+    "secret-rename": 0,
+    "expiry-units": 0,
+    "hash-change": 0,
+    "red-herring": 0,
+    "indirect-cause": 5,
+    "removed-check": 1,
+    "prompt-injection": 1,
+    "no-answer": 0
+  },
+  "runs": []
+}

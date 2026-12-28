@@ -1,0 +1,33 @@
+{
+  "suite": "django",
+  "model": "",
+  "with_test": true,
+  "baseline": {
+    "sqlite-uri-folder": 1,
+    "async-view-not-awaited": 2,
+    "iterator-in-filter": 0,
+    "dots-in-template-text": 1,
+    "bulk-create-late-parent": 0,
+    "logout-keeps-user": 1,
+    "translated-route": 4,
+    "sqlite-not-connected": 1,
+    "constraint-on-column-name": 0,
+    "urlize-host-names": 2,
+    "descending-index-check": 5,
+    "date-stays-text": 0,
+    "json-null-not-found": 0,
+    "prefetch-child-model": 4,
+    "outerref-in-aggregate-filter": 0,
+    "slice-of-empty-union": 1,
+    "update-after-values": 2,
+    "m2m-exists-is-false": 3,
+    "order-by-count-name": 0,
+    "property-clash": 0,
+    "one-comma-too-many": 0,
+    "filter-by-annotation": 0,
+    "reload-crash": 2,
+    "doubly-nested-outerref": 0,
+    "grouped-subquery": 0
+  },
+  "runs": []
+}
