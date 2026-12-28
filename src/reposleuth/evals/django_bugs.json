@@ -1,0 +1,339 @@
+[
+ {
+  "id": "sqlite-uri-folder",
+  "question": "If NAME in the SQLite settings is a URI such as 'file:subdir/test.db?mode=ro', Django creates a strange folder called 'file:subdir' on disk. It did not do that before.",
+  "fixed_in": "53155300b4967a7adff142b73b32add8ade44563",
+  "culprit": "2f7f30c320b6517d31fb8852db1875ad3a6a774f",
+  "commits_since": 231,
+  "tests": [
+   "backends.sqlite.tests.Tests.test_database_name_uri_does_not_create_directory"
+  ],
+  "test_files": [
+   "tests/backends/sqlite/tests.py"
+  ]
+ },
+ {
+  "id": "async-view-not-awaited",
+  "question": "An async view with the decorator @transaction.non_atomic_requests now fails with \"didn't return an HttpResponse object. It returned an unawaited coroutine instead\". The same view worked in the last release.",
+  "fixed_in": "93d7e82b6a67aa56a2d9dababfefb8bda543786e",
+  "culprit": "bdbda29c3e126754c3ae04ceb5c5d35d49aae01c",
+  "commits_since": 217,
+  "tests": [
+   "handlers.tests.TransactionsPerRequestTests.test_no_auto_transaction_async"
+  ],
+  "test_files": [
+   "tests/handlers/tests.py",
+   "tests/handlers/urls.py",
+   "tests/handlers/views.py"
+  ]
+ },
+ {
+  "id": "iterator-in-filter",
+  "question": "Filtering an annotated column with __range and an iterator now fails with 'ValueError: not enough values to unpack (expected 2, got 0)'.",
+  "fixed_in": "0751d5fed159fd9ff7edba522ece13c8c9d2a0d0",
+  "culprit": "7b54ddd5e64c96c641b70bb5f0e958a9e2035fb2",
+  "commits_since": 775,
+  "tests": [
+   "lookup.tests.LookupTests.test_in_iterator_rhs",
+   "lookup.tests.LookupTests.test_range_iterator_rhs"
+  ],
+  "test_files": [
+   "tests/lookup/tests.py"
+  ]
+ },
+ {
+  "id": "dots-in-template-text",
+  "question": "A template that contains the plain text 'a..b' in quotes, such as {{ 'a..b'|upper }}, now triggers a deprecation warning about double-dot lookups, although there is no lookup in it.",
+  "fixed_in": "b5388a3a80cafcce2e34196d8e81cf5b48eb33bb",
+  "culprit": "5d911f2d2fecc703be91b2b9b28acc59d34b35f3",
+  "commits_since": 340,
+  "tests": [
+   "template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_double_dot_in_literal"
+  ],
+  "test_files": [
+   "tests/template_tests/syntax_tests/test_basic.py"
+  ]
+ },
+ {
+  "id": "bulk-create-late-parent",
+  "question": "bulk_create() stops with an AssertionError if the primary key of the new objects is a relation to an object that was saved only after the new objects had been created in memory.",
+  "fixed_in": "c9ff757a55392b1f50968eb89fe775f6155168d8",
+  "culprit": "7d9aab8da0a06787d649762a702e1a518d843a63",
+  "commits_since": 1372,
+  "tests": [
+   "bulk_create.tests.BulkCreateTests.test_pk_from_related_instance_saved_after_init"
+  ],
+  "test_files": [
+   "tests/bulk_create/tests.py"
+  ]
+ },
+ {
+  "id": "logout-keeps-user",
+  "question": "After 'await alogout(request)', request.user is still the user who just logged out. It should be an AnonymousUser.",
+  "fixed_in": "a32c7075cf634aee1f4f3deecd27f194097ec0c2",
+  "culprit": "31a43c571f4d036827d4fd7a5f615591637dc1be",
+  "commits_since": 687,
+  "tests": [
+   "auth_tests.test_middleware.TestAsyncLoginLogoutAfterSyncMiddleware.test_user_after_alogin",
+   "auth_tests.test_middleware.TestAsyncLoginLogoutAfterSyncMiddleware.test_user_after_alogout"
+  ],
+  "test_files": [
+   "tests/auth_tests/test_middleware.py"
+  ]
+ },
+ {
+  "id": "translated-route",
+  "question": "URL patterns with a translated route, path(_('test/'), ...), crash as soon as a page is requested: 'TypeError: startswith first arg must be str or a tuple of str, not __proxy__'.",
+  "fixed_in": "7bf3ac3ee255bcfe329e3203c7a2555b1275d506",
+  "culprit": "f920937c8a63df6bea220e4386f59cdb45b2e355",
+  "commits_since": 615,
+  "tests": [
+   "urlpatterns.test_resolvers.RoutePatternTests.test_match_lazy_route_without_converters",
+   "urlpatterns.test_resolvers.ResolverLazyIncludeTests.test_lazy_route_resolves"
+  ],
+  "test_files": [
+   "tests/urlpatterns/lazy_path_urls.py",
+   "tests/urlpatterns/test_resolvers.py"
+  ]
+ },
+ {
+  "id": "sqlite-not-connected",
+  "question": "Reading connection.features.max_query_params on SQLite before the first query crashes with \"AttributeError: 'NoneType' object has no attribute 'getlimit'\".",
+  "fixed_in": "84bae9c22a8ae7663c56cce5e0c611ea7c17fce1",
+  "culprit": "358fd21c47cdf7bda520ce73c5cfd82bba57827b",
+  "commits_since": 618,
+  "tests": [
+   "backends.sqlite.test_features.FeaturesTests.test_max_query_params_without_established_connection"
+  ],
+  "test_files": [
+   "tests/backends/sqlite/test_features.py"
+  ]
+ },
+ {
+  "id": "constraint-on-column-name",
+  "question": "Validating a model crashes with \"FieldError: Cannot resolve keyword 'right_id' into field\" if a CheckConstraint uses F('right_id') and the foreign key 'right' is excluded from the validation.",
+  "fixed_in": "abfa4619fb818ff694c22e962a280673e085239e",
+  "culprit": "e44e8327d3d88d86895735c0e427102063ff5b55",
+  "commits_since": 630,
+  "tests": [
+   "model_forms.tests.ConstraintValidationTests.test_check_constraint_refs_excluded_field_attname"
+  ],
+  "test_files": [
+   "tests/model_forms/models.py",
+   "tests/model_forms/tests.py"
+  ]
+ },
+ {
+  "id": "urlize-host-names",
+  "question": "The urlize template filter no longer turns host names with several dots, such as host.djangoproject.com, into links.",
+  "fixed_in": "125b63ca745bace1e098ed3c7362d59136f68a8b",
+  "culprit": "a9fe98d5bd4212d069afe8316101984aadecfbb2",
+  "commits_since": 214,
+  "tests": [
+   "utils_tests.test_html.TestUtilsHtml.test_urlize"
+  ],
+  "test_files": [
+   "tests/utils_tests/test_html.py"
+  ]
+ },
+ {
+  "id": "descending-index-check",
+  "question": "The system check reports \"'indexes' refers to the nonexistent field '-name'\" for a model with Index(fields=['-name']), although the field exists.",
+  "fixed_in": "edde2891c355103ba455f3fea95cff962e40962c",
+  "culprit": "8638d8bf74c1a58302c97d4436ad2eb08438145b",
+  "commits_since": 372,
+  "tests": [
+   "invalid_models_tests.test_models.IndexesTests.test_pointing_to_desc_field"
+  ],
+  "test_files": [
+   "tests/invalid_models_tests/test_models.py"
+  ]
+ },
+ {
+  "id": "date-stays-text",
+  "question": "After objects.create(pk='2025-01-01') on a model whose primary key is a datetime, the attribute still holds the text '2025-01-01'. It used to hold the datetime that came back from the database.",
+  "fixed_in": "4fcc2883faa8e33152d9e45744354cff35636975",
+  "culprit": "94680437a45a71c70ca8bd2e68b72aa1e2eff337",
+  "commits_since": 17,
+  "tests": [
+   "basic.tests.ModelInstanceCreationTests.test_auto_field_with_value_refreshed",
+   "queries.test_db_returning.ReturningValuesTests.test_insert_returning_non_integer_from_literal_value"
+  ],
+  "test_files": [
+   "tests/basic/tests.py",
+   "tests/queries/test_db_returning.py"
+  ]
+ },
+ {
+  "id": "json-null-not-found",
+  "question": "After bulk_update() with a JSONField set to None, filter(json_field__isnull=True) does not find the row. It looks as if the JSON value null is stored instead of an SQL NULL.",
+  "fixed_in": "c1fa3fdd040718356e5a3b9a0fe699d73f47a940",
+  "culprit": "00c690efbc0b10f67924687f24a7b30397bf47d9",
+  "commits_since": 322,
+  "tests": [
+   "queries.test_bulk_update.BulkUpdateTests.test_json_field_sql_null"
+  ],
+  "test_files": [
+   "tests/queries/test_bulk_update.py"
+  ]
+ },
+ {
+  "id": "prefetch-child-model",
+  "question": "prefetch_related() with a Prefetch object whose queryset uses a child model crashes with 'OperationalError: no such column: prefetch_related_selfdirectedemployee.id'.",
+  "fixed_in": "08187c94ed02c45ad40a32244dedeaa7ac71ca87",
+  "culprit": "626d77e52a3f247358514bcf51c761283968099c",
+  "commits_since": 315,
+  "tests": [
+   "prefetch_related.tests.PrefetchRelatedTests.test_prefetch_queryset_child_class"
+  ],
+  "test_files": [
+   "tests/prefetch_related/models.py",
+   "tests/prefetch_related/tests.py"
+  ]
+ },
+ {
+  "id": "outerref-in-aggregate-filter",
+  "question": "Count('pk', filter=Q(pages=OuterRef('age'))) inside a Subquery fails with \"FieldError: Cannot resolve keyword 'age' into field\", although the outer model has a field called age.",
+  "fixed_in": "b8e5a8a9a2a767f584cbe89a878a42363706f939",
+  "culprit": "a76035e925ff4e6d8676c65cb135c74b993b1039",
+  "commits_since": 300,
+  "tests": [
+   "aggregation.test_filter_argument.FilteredAggregateTests.test_filtered_aggregrate_ref_in_subquery_annotation"
+  ],
+  "test_files": [
+   "tests/aggregation/test_filter_argument.py"
+  ]
+ },
+ {
+  "id": "slice-of-empty-union",
+  "question": "Calling union() without arguments and then taking a slice of the result crashes with \"AttributeError: 'NoneType' object has no attribute 'elide_empty'\".",
+  "fixed_in": "802baf5da5b8d8b44990a8214a43b951e7ab8b39",
+  "culprit": "9cb8baa0c4fa2c10789c5c8b65f4465932d4d172",
+  "commits_since": 814,
+  "tests": [
+   "queries.test_qs_combinators.QuerySetSetOperationTests.test_union_empty_slice"
+  ],
+  "test_files": [
+   "tests/queries/test_qs_combinators.py"
+  ]
+ },
+ {
+  "id": "update-after-values",
+  "question": "QuerySet.update() fails with KeyError: 'abs_id' when abs_id is an annotation that was also named in values() and the queryset filters on a related model.",
+  "fixed_in": "8ef4e0bd423ac3764004c73c3d1098e7a51a2945",
+  "culprit": "65ad4ade74dc9208b9d686a451cd6045df0c9c3a",
+  "commits_since": 810,
+  "tests": [
+   "update.tests.AdvancedTests.test_update_values_annotation"
+  ],
+  "test_files": [
+   "tests/update/tests.py"
+  ]
+ },
+ {
+  "id": "m2m-exists-is-false",
+  "question": "exists() returns False on a many-to-many relation that does have related objects, and count() is wrong too. The through model of this relation points to a field that is not the primary key.",
+  "fixed_in": "c3a23aa02faa1cf1d32e43d66858e793cd9ecac4",
+  "culprit": "66e47ac69a7e71cf32eee312d05668d8f1ba24bb",
+  "commits_since": 944,
+  "tests": [
+   "m2m_through.tests.M2mThroughToFieldsTests.test_count",
+   "m2m_through.tests.M2mThroughToFieldsTests.test_exists"
+  ],
+  "test_files": [
+   "tests/m2m_through/tests.py"
+  ]
+ },
+ {
+  "id": "order-by-count-name",
+  "question": "values('book').annotate(Count('book')).order_by('book__count') fails with \"FieldError: Unsupported lookup 'count' for AutoField or join on the field not permitted\".",
+  "fixed_in": "a16f13a8661297eda12c4177bb01fa2e5b5ccc56",
+  "culprit": "b0ad41198b3e333f57351e3fce5a1fb47f23f376",
+  "commits_since": 557,
+  "tests": [
+   "aggregation.tests.AggregateTestCase.test_order_by_aggregate_default_alias"
+  ],
+  "test_files": [
+   "tests/aggregation/tests.py"
+  ]
+ },
+ {
+  "id": "property-clash",
+  "question": "The system check says \"The property 'filling_id' clashes with a related field accessor\", although the model replaces that inherited property with a foreign key called filling.",
+  "fixed_in": "7646b9023da7e1f6f3a871959db027b3ea36eebb",
+  "culprit": "faeb92ea13f0c1b2cc83f45b512f2c41cfb4f02d",
+  "commits_since": 22,
+  "tests": [
+   "invalid_models_tests.test_models.OtherModelTests.test_inherited_overriden_property_no_clash"
+  ],
+  "test_files": [
+   "tests/invalid_models_tests/test_models.py"
+  ]
+ },
+ {
+  "id": "one-comma-too-many",
+  "question": "The intcomma filter turns the text '-100.13' into '-,100.13' and '100000.13' into ',100,000.13'. There is one comma too many.",
+  "fixed_in": "2f14c2cedc9c92373471c1f98a80c81ba299584a",
+  "culprit": "55519d6cf8998fe4c8f5c8abffc2b10a7c3d14e9",
+  "commits_since": 8,
+  "tests": [
+   "humanize_tests.tests.HumanizeTests.test_intcomma"
+  ],
+  "test_files": [
+   "tests/humanize_tests/tests.py"
+  ]
+ },
+ {
+  "id": "filter-by-annotation",
+  "question": "aggregate(count=Count('id', filter=Q(id=F('max_book_author')))) crashes with 'OperationalError: misuse of aggregate function MAX()' when max_book_author is an annotation that uses Max.",
+  "fixed_in": "7530cf3900ab98104edcde69e8a2a415e82b345a",
+  "culprit": "b181cae2e3697b2e53b5b67ac67e59f3b05a6f0d",
+  "commits_since": 933,
+  "tests": [
+   "aggregation.tests.AggregateAnnotationPruningTests.test_aggregate_reference_lookup_rhs"
+  ],
+  "test_files": [
+   "tests/aggregation/tests.py"
+  ]
+ },
+ {
+  "id": "reload-crash",
+  "question": "With FORM_RENDERER set to TemplatesSetting, the development server crashes when a template file is changed: \"AttributeError: 'TemplatesSetting' object has no attribute 'engine'\".",
+  "fixed_in": "fe835c2355072fc2b7a0fbbc57d05477c7ee6ce9",
+  "culprit": "439242c5943e16dd5a3a68fadac76e5e723eb323",
+  "commits_since": 129,
+  "tests": [
+   "template_tests.test_autoreloader.TemplateReloadTests.test_form_template_reset_template_change_no_djangotemplates"
+  ],
+  "test_files": [
+   "tests/template_tests/test_autoreloader.py"
+  ]
+ },
+ {
+  "id": "doubly-nested-outerref",
+  "question": "A queryset with an Exists inside an Exists crashes with \"AttributeError: 'OuterRef' object has no attribute 'contains_over_clause'\" if the inner one has an annotation that uses OuterRef(OuterRef('based_in_eu')).",
+  "fixed_in": "9cc0d7f7f85cecc3ad15bbc471fe6a08e4f515b6",
+  "culprit": "c67ea79aa981ae82595d89f8018a41fcd842e7c9",
+  "commits_since": 436,
+  "tests": [
+   "expressions.tests.BasicExpressionsTests.test_annotation_with_deeply_nested_outerref"
+  ],
+  "test_files": [
+   "tests/expressions/models.py",
+   "tests/expressions/tests.py"
+  ]
+ },
+ {
+  "id": "grouped-subquery",
+  "question": "A grouped queryset fails with 'OperationalError: no such column: aggregation_book.publisher_id' when it is used inside filter(pk__in=...).",
+  "fixed_in": "4087367ba869be9cf305dac39a8887d4aa4041d2",
+  "culprit": "dd68af62b2b27ece50d434f6a351877212e15c3f",
+  "commits_since": 541,
+  "tests": [
+   "aggregation.tests.AggregateTestCase.test_group_by_reference_subquery"
+  ],
+  "test_files": [
+   "tests/aggregation/tests.py"
+  ]
+ }
+]
